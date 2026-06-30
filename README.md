@@ -4,6 +4,19 @@ Multi-account portfolio management agent that aggregates holdings across financi
 
 **Disclaimer:** This software provides informational tools only. It is not financial advice. Trade execution requires explicit human approval.
 
+**Repository:** [github.com/branky/map](https://github.com/branky/map)
+
+## Publish to GitHub
+
+If `branky/map` is a new empty repo, push this project:
+
+```bash
+git remote add map git@github.com:branky/map.git   # skip if already added
+git push -u map cursor/portfolio-agent-e2a4:main
+```
+
+Then open the repo in Cursor and use `main` as the default branch.
+
 ## Features
 
 - **Multi-source ingestion:** CSV import, mock Plaid connector (dev), Plaid API stub
