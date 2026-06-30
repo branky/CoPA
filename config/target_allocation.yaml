@@ -1,0 +1,9 @@
+# Target portfolio allocation weights (must sum to 1.0)
+allocations:
+  us_equity: 0.45
+  intl_equity: 0.15
+  bonds: 0.30
+  cash: 0.05
+  real_estate: 0.05
+
+drift_threshold_pct: 5.0

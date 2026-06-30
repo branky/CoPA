@@ -1,0 +1,22 @@
+# Symbol to asset class mapping (extend as needed)
+symbols:
+  VTI: us_equity
+  VOO: us_equity
+  VXUS: intl_equity
+  BND: bonds
+  BNDX: bonds
+  VNQ: real_estate
+  CASH: cash
+  SPY: us_equity
+  QQQ: us_equity
+  AAPL: us_equity
+  MSFT: us_equity
+  GOOGL: us_equity
+  AMZN: us_equity
+
+defaults:
+  etf: us_equity
+  stock: us_equity
+  cash: cash
+  bond: bonds
+  unknown: us_equity

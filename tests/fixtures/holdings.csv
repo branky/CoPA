@@ -1,0 +1,6 @@
+account_id,institution,account_name,account_type,symbol,name,quantity,market_value,cost_basis
+csv-brokerage-001,Schwab,Taxable Brokerage,taxable,VTI,Vanguard Total Stock Market ETF,80,21600.00,19000.00
+csv-brokerage-001,Schwab,Taxable Brokerage,taxable,QQQ,Invesco QQQ Trust,25,11250.00,9800.00
+csv-401k-001,Fidelity,401k Plan,401k,SPY,SPDR S&P 500 ETF,100,48500.00,42000.00
+csv-401k-001,Fidelity,401k Plan,401k,BND,Vanguard Total Bond Market ETF,200,15000.00,14800.00
+csv-hysa-001,Marcus,High Yield Savings,hysa,CASH,Cash,1,8000.00,

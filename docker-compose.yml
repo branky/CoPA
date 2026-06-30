@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_PASSWORD: portfolio
+      POSTGRES_DB: portfolio_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portfolio -d portfolio_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://portfolio:portfolio@db:5432/portfolio_agent
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DRIFT_THRESHOLD_PCT: ${DRIFT_THRESHOLD_PCT:-5.0}
+      CONCENTRATION_THRESHOLD_PCT: ${CONCENTRATION_THRESHOLD_PCT:-15.0}
+      CASH_DRAG_THRESHOLD_PCT: ${CASH_DRAG_THRESHOLD_PCT:-10.0}
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m worker.main
+    environment:
+      DATABASE_URL: postgresql://portfolio:portfolio@db:5432/portfolio_agent
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-60}
+      DRIFT_THRESHOLD_PCT: ${DRIFT_THRESHOLD_PCT:-5.0}
+      CONCENTRATION_THRESHOLD_PCT: ${CONCENTRATION_THRESHOLD_PCT:-15.0}
+      CASH_DRAG_THRESHOLD_PCT: ${CASH_DRAG_THRESHOLD_PCT:-10.0}
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

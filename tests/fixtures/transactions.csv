@@ -1,0 +1,4 @@
+account_id,transaction_id,date,type,symbol,quantity,amount,fees
+csv-brokerage-001,csv-tx-001,2026-05-15,dividend,VTI,,120.50,0
+csv-brokerage-001,csv-tx-002,2026-04-01,buy,QQQ,5,-2250.00,0
+csv-401k-001,csv-tx-003,2026-03-01,deposit,,,2000.00,0

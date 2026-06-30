@@ -1,48 +1,111 @@
-CMU Workshop on Cascading + City of Palo Alto Data Open Data
-============================================================
-We have built an example app in [Cascading](http://www.cascading.org/) and [Apache Hadoop](http://hadoop.apache.org/), based on the City of Palo Alto open data provided via Junar: [http://paloalto.opendata.junar.com/dashboards/7576/geographic-information/](http://paloalto.opendata.junar.com/dashboards/7576/geographic-information/)
+# Portfolio Agent
 
-Students can extend the example workflow to build derivative apps, or use it as a starting point for other ways to leverage this data.
+Multi-account portfolio management agent that aggregates holdings across financial accounts, analyzes allocation and risk, and provides a read-only LLM agent for natural-language Q&A.
 
-We will also draw some introductory material from these two previous talks:
+**Disclaimer:** This software provides informational tools only. It is not financial advice. Trade execution requires explicit human approval.
 
-* ["Intro to Data Science"](http://www.slideshare.net/pacoid/intro-to-data-science-for-enterprise-big-data)
-* ["Cascading for the Impatient"](http://www.slideshare.net/pacoid/cascading-for-the-impatient)
+## Features
 
-For more details, please read the accompanying [wiki page](https://github.com/Cascading/CoPA/wiki).
+- **Multi-source ingestion:** CSV import, mock Plaid connector (dev), Plaid API stub
+- **Unified portfolio view:** Holdings, allocation by asset class and account
+- **Analytics:** Drift vs target allocation, concentration risk, performance snapshots
+- **Agent:** Tool-calling LLM (OpenAI) with deterministic fallback when no API key is set
+- **Alerts:** Drift, concentration, and cash-drag monitoring
+- **Rebalance proposals:** Class-level trade suggestions with human approval workflow
 
+## Quick Start
 
-Build Instructions
-==================
-To generate an IntelliJ project use:
+### Prerequisites
 
-    gradle ideaModule
+- Docker and Docker Compose
+- Python 3.12+ (for local development without Docker)
 
-To build the sample app from the command line use:
+### Run with Docker
 
-    gradle clean jar
+```bash
+cp .env.example .env
+docker compose up --build
+```
 
-Before running this sample app, be sure to set your `HADOOP_HOME` environment variable. Then clear the `output` directory. To run on a desktop/laptop with Apache Hadoop in standalone mode:
+API: http://localhost:8000  
+Docs: http://localhost:8000/docs
 
-    rm -rf output
-    hadoop jar ./build/libs/copa.jar data/copa.csv data/meta_tree.tsv data/meta_road.tsv data/gps.csv output/trap output/tsv output/tree output/road output/park output/shade output/reco
+### Run migrations
 
-To view the results, for example the output recommendations in `reco`:
+```bash
+pip install -e ".[dev]"
+export PYTHONPATH=packages:apps
+alembic upgrade head
+```
 
-    ls output
-    more output/reco/part-00000
+### Sync sample data
 
-An example of log captured from a successful build+run is at [https://gist.github.com/3660888](https://gist.github.com/3660888)
+```bash
+curl -X POST http://localhost:8000/sync
+curl http://localhost:8000/portfolio/summary
+curl http://localhost:8000/portfolio/drift
+```
 
-To run the R script, load `src/scripts/copa.R` into [RStudio](http://rstudio.org/) or from the command line run:
+### Agent chat
 
-    R --vanilla -slave < src/scripts/copa.R
+```bash
+curl -X POST http://localhost:8000/agent/chat \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"What is my bond allocation?"}]}'
+```
 
-...and then check output in the file `Rplots.pdf`
+Set `OPENAI_API_KEY` in `.env` for full conversational agent behavior.
 
-About Cascading
-===============
-There is a tutorial about getting started with Cascading in the blog post series called [Cascading for the Impatient](http://www.cascading.org/category/impatient/). Other documentation is available at [http://www.cascading.org/documentation/](http://www.cascading.org/documentation/).
+## Project Layout
 
-For more discussion, see the [cascading-user](https://groups.google.com/forum/?fromgroups#!forum/cascading-user) email forum. We also have a [meetup](http://www.meetup.com/cascading/) started.
+```
+apps/api/           FastAPI REST + agent endpoints
+apps/worker/        Scheduled sync and alert evaluation
+packages/core/      Models, analytics, sync, alerts
+packages/connectors/ CSV, mock Plaid, Plaid stub
+packages/agent/     Tool definitions and orchestrator
+config/             Target allocation and asset class maps
+tests/fixtures/     Sample CSV holdings and transactions
+```
 
+## Configuration
+
+- `config/target_allocation.yaml` — target weights by asset class
+- `config/asset_class_map.yaml` — symbol → asset class mapping
+- `.env` — database URL, API keys, alert thresholds
+
+## API Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/health` | Health check |
+| POST | `/sync` | Sync all connectors, snapshot, evaluate alerts |
+| GET | `/portfolio/summary` | Total value and allocation |
+| GET | `/portfolio/allocation` | Asset class breakdown |
+| GET | `/portfolio/holdings` | All holdings |
+| GET | `/portfolio/drift` | Drift vs targets |
+| GET | `/portfolio/performance` | Historical returns |
+| GET | `/alerts` | List alerts |
+| POST | `/alerts/evaluate` | Run alert rules |
+| POST | `/rebalance/propose` | Generate rebalance proposal |
+| POST | `/rebalance/{id}/approve` | Approve proposal (no execution in v1) |
+| POST | `/agent/chat` | Natural-language portfolio Q&A |
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+export PYTHONPATH=packages:apps
+pytest
+ruff check packages apps tests
+```
+
+## Security
+
+- Store credentials in environment variables, never in code
+- Use a private repository for real financial data
+- All trade proposals require explicit approval; v1 does not execute trades
+
+## License
+
+Apache 2.0
